@@ -1,0 +1,15 @@
+{
+  "project": "catraca",
+  "updatedAt": "2026-11-28",
+  "statusValues": ["planned", "in_progress", "in_evaluation", "changes_requested", "done"],
+  "features": [
+    { "id": "F01", "name": "Platform & Harness", "wave": "W1", "status": "planned", "branch": null, "pr": null, "latestReport": null },
+    { "id": "F02", "name": "Accounts & Access", "wave": "W2", "status": "planned", "branch": null, "pr": null, "latestReport": null },
+    { "id": "F03", "name": "Event Management", "wave": "W3", "status": "planned", "branch": null, "pr": null, "latestReport": null },
+    { "id": "F04", "name": "Ticket Sales & Simulated Gateway", "wave": "W4", "status": "planned", "branch": null, "pr": null, "latestReport": null },
+    { "id": "F05", "name": "Partner API", "wave": "W5", "status": "planned", "branch": null, "pr": null, "latestReport": null },
+    { "id": "F06", "name": "Check-in & Dashboard", "wave": "W5", "status": "planned", "branch": null, "pr": null, "latestReport": null },
+    { "id": "F07", "name": "Event Cancellation", "wave": "W5", "status": "planned", "branch": null, "pr": null, "latestReport": null },
+    { "id": "F08", "name": "Integrated Acceptance Flow", "wave": "W6", "status": "planned", "branch": null, "pr": null, "latestReport": null }
+  ]
+}
