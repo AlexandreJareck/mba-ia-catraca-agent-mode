@@ -1,6 +1,6 @@
 {
   "project": "catraca",
-  "updatedAt": "2026-11-28T19:17:47.262Z",
+  "updatedAt": "2026-11-28T19:24:22.061Z",
   "statusValues": [
     "planned",
     "in_progress",
@@ -76,10 +76,10 @@
       "id": "F08",
       "name": "Integrated Acceptance Flow",
       "wave": "W6",
-      "status": "in_evaluation",
+      "status": "done",
       "branch": "feat/f08-integrated-flow",
       "pr": 8,
-      "latestReport": null
+      "latestReport": "docs/features/F08-integrated-flow/evaluations/2026-11-28-1622-354b10b.md"
     }
   ]
 }
