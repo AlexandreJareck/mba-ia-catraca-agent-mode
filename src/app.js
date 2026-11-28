@@ -3,6 +3,7 @@ import { layout, html } from './lib/html.js';
 import { loadSession, requireOrganizer } from './auth/middleware.js';
 import { authRouter } from './auth/routes.js';
 import { eventsRouter } from './events/routes.js';
+import { salesRouter } from './sales/routes.js';
 
 /**
  * Composition root. Every feature mounts its routers here (see docs/prd.md "Provides").
@@ -35,6 +36,7 @@ export function createApp({ pool, config }) {
   // Whole organizer area is guarded (R13): visitor -> /login, participant -> 403.
   web.use('/organizer', requireOrganizer);
   web.use(eventsRouter({ pool, config })); // F03
+  web.use(salesRouter({ pool, config })); // F04 storefront
 
   // --- fallbacks ---
   app.use((req, res) => {
