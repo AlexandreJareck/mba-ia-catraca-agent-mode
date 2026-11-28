@@ -1,0 +1,40 @@
+import express from 'express';
+import { layout, html } from './lib/html.js';
+
+/**
+ * Composition root. Every feature mounts its routers here (see docs/prd.md "Provides").
+ * Keep this file to wiring only.
+ */
+export function createApp({ pool, config }) {
+  const app = express();
+  app.disable('x-powered-by');
+  app.set('trust proxy', false);
+  app.locals.pool = pool;
+  app.locals.config = config;
+
+  app.get('/health', async (_req, res) => {
+    try {
+      await pool.query('SELECT 1');
+      res.json({ status: 'ok' });
+    } catch {
+      res.status(503).json({ status: 'db_unavailable' });
+    }
+  });
+
+  // --- feature routers (wired by each feature) ---
+
+  // --- fallbacks ---
+  app.use((req, res) => {
+    if (req.path.startsWith('/api/')) return res.status(404).json({ error: 'not_found' });
+    res.status(404).type('html').send(layout({ title: 'Não encontrado', user: req.user, body: html`<h2>Página não encontrada</h2>` }));
+  });
+
+  // eslint-disable-next-line no-unused-vars
+  app.use((err, req, res, _next) => {
+    console.error(err);
+    if (req.path.startsWith('/api/')) return res.status(500).json({ error: 'internal_error' });
+    res.status(500).type('html').send(layout({ title: 'Erro', user: req.user, body: html`<h2>Erro inesperado</h2>` }));
+  });
+
+  return app;
+}

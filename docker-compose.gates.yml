@@ -1,0 +1,34 @@
+# Gates stack: `npm run gates`. Isolated project, no published ports, throwaway database.
+name: catraca-gates
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: catraca
+      POSTGRES_PASSWORD: catraca
+      POSTGRES_DB: catraca_test
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U catraca -d catraca_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  gates:
+    build: .
+    environment:
+      NODE_ENV: test
+      DATABASE_URL: postgres://catraca:catraca@db:5432/catraca_test
+      PARTNER_API_KEY: test-partner-key
+      # Fast gateway windows for tests only (default mode keeps the brief timings).
+      GATEWAY_FAST_MIN_MS: "60"
+      GATEWAY_FAST_MAX_MS: "150"
+      GATEWAY_SLOW_MIN_MS: "1200"
+      GATEWAY_SLOW_MAX_MS: "1500"
+      GATEWAY_POLL_MS: "25"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      disable: true
+    command: ["npm", "test"]

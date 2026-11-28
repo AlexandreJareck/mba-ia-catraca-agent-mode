@@ -48,7 +48,7 @@ skeleton and test harness, `AGENTS.md`.
 **Provides**
 - `npm run up` / `npm run down` / `npm run gates` (`scripts/up.mjs`, `scripts/down.mjs`, `scripts/gates.mjs`).
 - `src/config.js` (`port`, `databaseUrl`, `partnerApiKey`, `gateway` delay windows).
-- `src/db/pool.js` (`pool`, `withTransaction(fn)`), `src/db/schema.sql`, `src/db/migrate.js`, `src/db/seed.js`.
+- `src/db/pool.js` (`createPool`, `withTransaction(pool, fn)`, `waitForDatabase`), `src/db/schema.sql`, `src/db/migrate.js`, `src/db/seed.js`.
 - `src/lib/ids.js` (`newId(prefix)`, `newTicketCode()`), `src/lib/money.js` (`parseReais`, `formatBRL`),
   `src/lib/time.js` (`parseLocalDateTime`, `toApiDateTime`, `formatDisplay`, `toInputValue`),
   `src/lib/html.js` (`html` tagged template with escaping, `layout()`), `src/lib/passwords.js`.
