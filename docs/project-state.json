@@ -1,6 +1,6 @@
 {
   "project": "catraca",
-  "updatedAt": "2026-11-28T18:57:24.022Z",
+  "updatedAt": "2026-11-28T19:00:45.432Z",
   "statusValues": [
     "planned",
     "in_progress",
@@ -40,17 +40,17 @@
       "id": "F04",
       "name": "Ticket Sales & Simulated Gateway",
       "wave": "W4",
-      "status": "planned",
-      "branch": null,
-      "pr": null,
-      "latestReport": null
+      "status": "done",
+      "branch": "feat/f04-ticket-sales-gateway",
+      "pr": 4,
+      "latestReport": "docs/features/F04-ticket-sales-gateway/evaluations/2026-11-28-1558-5407dd1.md"
     },
     {
       "id": "F05",
       "name": "Partner API",
       "wave": "W5",
-      "status": "planned",
-      "branch": null,
+      "status": "in_progress",
+      "branch": "feat/f05-partner-api",
       "pr": null,
       "latestReport": null
     },
@@ -58,8 +58,8 @@
       "id": "F06",
       "name": "Check-in & Dashboard",
       "wave": "W5",
-      "status": "planned",
-      "branch": null,
+      "status": "in_progress",
+      "branch": "feat/f06-checkin-dashboard",
       "pr": null,
       "latestReport": null
     },
@@ -67,8 +67,8 @@
       "id": "F07",
       "name": "Event Cancellation",
       "wave": "W5",
-      "status": "planned",
-      "branch": null,
+      "status": "in_progress",
+      "branch": "feat/f07-event-cancellation",
       "pr": null,
       "latestReport": null
     },

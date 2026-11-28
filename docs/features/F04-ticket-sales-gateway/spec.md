@@ -44,15 +44,15 @@ default mode never reads any payment key.
 A worker started by `server.js` polls every `GATEWAY_POLL_MS` (200 ms):
 
 ```
-BEGIN
-SELECT id, ticket_id, outcome FROM gateway_charges
- WHERE delivered_at IS NULL AND respond_at <= now()
- ORDER BY respond_at LIMIT 50 FOR UPDATE SKIP LOCKED
-for each: applyGatewayResult(client, charge)
-   UPDATE tickets SET status = (approved ? 'confirmed' : 'declined'), updated_at = now()
-    WHERE id = $ticket AND status = 'pending'          -- conditional: R08 + R11
-   UPDATE gateway_charges SET delivered_at = now() WHERE id = $id
-COMMIT
+SELECT id FROM gateway_charges WHERE delivered_at IS NULL AND respond_at <= now() ORDER BY respond_at
+for each id, in its OWN short transaction (locks one ticket row only -> no deadlock with cancellation):
+  BEGIN
+  SELECT ... FROM gateway_charges WHERE id = $1 AND delivered_at IS NULL FOR UPDATE SKIP LOCKED
+  applyGatewayResult(client, charge)
+     UPDATE tickets SET status = (approved ? 'confirmed' : 'declined'), updated_at = now()
+      WHERE id = $ticket AND status = 'pending'          -- conditional: R08 + R11
+     UPDATE gateway_charges SET delivered_at = now() WHERE id = $id
+  COMMIT
 ```
 
 Because the response is persisted, it survives a restart (pending charges due in the past are
