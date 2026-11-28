@@ -1,6 +1,6 @@
 {
   "project": "catraca",
-  "updatedAt": "2026-11-28T19:00:45.432Z",
+  "updatedAt": "2026-11-28T19:14:59.407Z",
   "statusValues": [
     "planned",
     "in_progress",
@@ -49,19 +49,19 @@
       "id": "F05",
       "name": "Partner API",
       "wave": "W5",
-      "status": "in_progress",
+      "status": "done",
       "branch": "feat/f05-partner-api",
-      "pr": null,
-      "latestReport": null
+      "pr": 6,
+      "latestReport": "docs/features/F05-partner-api/evaluations/2026-11-28-1612-bd89a22.md"
     },
     {
       "id": "F06",
       "name": "Check-in & Dashboard",
       "wave": "W5",
-      "status": "in_progress",
+      "status": "done",
       "branch": "feat/f06-checkin-dashboard",
-      "pr": null,
-      "latestReport": null
+      "pr": 5,
+      "latestReport": "docs/features/F06-checkin-dashboard/evaluations/2026-11-28-1609-4eb45e0.md"
     },
     {
       "id": "F07",
