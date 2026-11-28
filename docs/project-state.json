@@ -1,6 +1,6 @@
 {
   "project": "catraca",
-  "updatedAt": "2026-11-28T18:49:24.283Z",
+  "updatedAt": "2026-11-28T18:57:24.022Z",
   "statusValues": [
     "planned",
     "in_progress",
@@ -22,19 +22,19 @@
       "id": "F02",
       "name": "Accounts & Access",
       "wave": "W2",
-      "status": "in_evaluation",
+      "status": "done",
       "branch": "feat/f02-accounts-access",
       "pr": 2,
-      "latestReport": null
+      "latestReport": "docs/features/F02-accounts-access/evaluations/2026-11-28-1553-8f6c06c.md"
     },
     {
       "id": "F03",
       "name": "Event Management",
       "wave": "W3",
-      "status": "planned",
-      "branch": null,
-      "pr": null,
-      "latestReport": null
+      "status": "done",
+      "branch": "feat/f03-event-management",
+      "pr": 3,
+      "latestReport": "docs/features/F03-event-management/evaluations/2026-11-28-1555-e436063.md"
     },
     {
       "id": "F04",
