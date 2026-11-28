@@ -1,15 +1,85 @@
 {
   "project": "catraca",
-  "updatedAt": "2026-11-28",
-  "statusValues": ["planned", "in_progress", "in_evaluation", "changes_requested", "done"],
+  "updatedAt": "2026-11-28T18:57:24.022Z",
+  "statusValues": [
+    "planned",
+    "in_progress",
+    "in_evaluation",
+    "changes_requested",
+    "done"
+  ],
   "features": [
-    { "id": "F01", "name": "Platform & Harness", "wave": "W1", "status": "planned", "branch": null, "pr": null, "latestReport": null },
-    { "id": "F02", "name": "Accounts & Access", "wave": "W2", "status": "planned", "branch": null, "pr": null, "latestReport": null },
-    { "id": "F03", "name": "Event Management", "wave": "W3", "status": "planned", "branch": null, "pr": null, "latestReport": null },
-    { "id": "F04", "name": "Ticket Sales & Simulated Gateway", "wave": "W4", "status": "planned", "branch": null, "pr": null, "latestReport": null },
-    { "id": "F05", "name": "Partner API", "wave": "W5", "status": "planned", "branch": null, "pr": null, "latestReport": null },
-    { "id": "F06", "name": "Check-in & Dashboard", "wave": "W5", "status": "planned", "branch": null, "pr": null, "latestReport": null },
-    { "id": "F07", "name": "Event Cancellation", "wave": "W5", "status": "planned", "branch": null, "pr": null, "latestReport": null },
-    { "id": "F08", "name": "Integrated Acceptance Flow", "wave": "W6", "status": "planned", "branch": null, "pr": null, "latestReport": null }
+    {
+      "id": "F01",
+      "name": "Platform & Harness",
+      "wave": "W1",
+      "status": "done",
+      "branch": "feat/f01-platform-harness",
+      "pr": 1,
+      "latestReport": "docs/features/F01-platform-harness/evaluations/2026-11-28-1545-d5ebdc1.md"
+    },
+    {
+      "id": "F02",
+      "name": "Accounts & Access",
+      "wave": "W2",
+      "status": "done",
+      "branch": "feat/f02-accounts-access",
+      "pr": 2,
+      "latestReport": "docs/features/F02-accounts-access/evaluations/2026-11-28-1553-8f6c06c.md"
+    },
+    {
+      "id": "F03",
+      "name": "Event Management",
+      "wave": "W3",
+      "status": "done",
+      "branch": "feat/f03-event-management",
+      "pr": 3,
+      "latestReport": "docs/features/F03-event-management/evaluations/2026-11-28-1555-e436063.md"
+    },
+    {
+      "id": "F04",
+      "name": "Ticket Sales & Simulated Gateway",
+      "wave": "W4",
+      "status": "planned",
+      "branch": null,
+      "pr": null,
+      "latestReport": null
+    },
+    {
+      "id": "F05",
+      "name": "Partner API",
+      "wave": "W5",
+      "status": "planned",
+      "branch": null,
+      "pr": null,
+      "latestReport": null
+    },
+    {
+      "id": "F06",
+      "name": "Check-in & Dashboard",
+      "wave": "W5",
+      "status": "planned",
+      "branch": null,
+      "pr": null,
+      "latestReport": null
+    },
+    {
+      "id": "F07",
+      "name": "Event Cancellation",
+      "wave": "W5",
+      "status": "planned",
+      "branch": null,
+      "pr": null,
+      "latestReport": null
+    },
+    {
+      "id": "F08",
+      "name": "Integrated Acceptance Flow",
+      "wave": "W6",
+      "status": "planned",
+      "branch": null,
+      "pr": null,
+      "latestReport": null
+    }
   ]
 }
