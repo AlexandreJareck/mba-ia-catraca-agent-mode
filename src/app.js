@@ -1,5 +1,7 @@
 import express from 'express';
 import { layout, html } from './lib/html.js';
+import { loadSession, requireOrganizer } from './auth/middleware.js';
+import { authRouter } from './auth/routes.js';
 
 /**
  * Composition root. Every feature mounts its routers here (see docs/prd.md "Provides").
@@ -21,7 +23,19 @@ export function createApp({ pool, config }) {
     }
   });
 
+  // --- web (non-API) middleware: forms + session (F02) ---
+  const web = express.Router();
+  web.use(express.urlencoded({ extended: false, limit: '20kb' }));
+  web.use(loadSession(pool));
+  app.use((req, res, next) => (req.path.startsWith('/api/') ? next() : web(req, res, next)));
+
   // --- feature routers (wired by each feature) ---
+  web.use(authRouter({ pool, config }));
+  // Whole organizer area is guarded (R13): visitor -> /login, participant -> 403.
+  web.use('/organizer', requireOrganizer);
+  web.get('/organizer', (req, res) =>
+    res.type('html').send(layout({ title: 'Área do organizador', user: req.user, body: html`<h2>Área do organizador</h2>` })),
+  );
 
   // --- fallbacks ---
   app.use((req, res) => {
