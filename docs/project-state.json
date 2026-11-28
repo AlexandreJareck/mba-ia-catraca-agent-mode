@@ -1,6 +1,6 @@
 {
   "project": "catraca",
-  "updatedAt": "2026-11-28T19:14:59.407Z",
+  "updatedAt": "2026-11-28T19:15:57.328Z",
   "statusValues": [
     "planned",
     "in_progress",
@@ -67,10 +67,10 @@
       "id": "F07",
       "name": "Event Cancellation",
       "wave": "W5",
-      "status": "in_progress",
+      "status": "done",
       "branch": "feat/f07-event-cancellation",
-      "pr": null,
-      "latestReport": null
+      "pr": 7,
+      "latestReport": "docs/features/F07-event-cancellation/evaluations/2026-11-28-1613-3863cae.md"
     },
     {
       "id": "F08",
