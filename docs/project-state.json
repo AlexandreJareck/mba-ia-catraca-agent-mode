@@ -1,6 +1,6 @@
 {
   "project": "catraca",
-  "updatedAt": "2026-11-28T19:00:45.432Z",
+  "updatedAt": "2026-11-28T19:12:44.760Z",
   "statusValues": [
     "planned",
     "in_progress",
@@ -58,10 +58,10 @@
       "id": "F06",
       "name": "Check-in & Dashboard",
       "wave": "W5",
-      "status": "in_progress",
+      "status": "done",
       "branch": "feat/f06-checkin-dashboard",
-      "pr": null,
-      "latestReport": null
+      "pr": 5,
+      "latestReport": "docs/features/F06-checkin-dashboard/evaluations/2026-11-28-1609-4eb45e0.md"
     },
     {
       "id": "F07",
