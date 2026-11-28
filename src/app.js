@@ -2,6 +2,7 @@ import express from 'express';
 import { layout, html } from './lib/html.js';
 import { loadSession, requireOrganizer } from './auth/middleware.js';
 import { authRouter } from './auth/routes.js';
+import { eventsRouter } from './events/routes.js';
 
 /**
  * Composition root. Every feature mounts its routers here (see docs/prd.md "Provides").
@@ -33,9 +34,7 @@ export function createApp({ pool, config }) {
   web.use(authRouter({ pool, config }));
   // Whole organizer area is guarded (R13): visitor -> /login, participant -> 403.
   web.use('/organizer', requireOrganizer);
-  web.get('/organizer', (req, res) =>
-    res.type('html').send(layout({ title: 'Área do organizador', user: req.user, body: html`<h2>Área do organizador</h2>` })),
-  );
+  web.use(eventsRouter({ pool, config })); // F03
 
   // --- fallbacks ---
   app.use((req, res) => {
