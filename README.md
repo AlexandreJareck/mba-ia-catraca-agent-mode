@@ -67,7 +67,7 @@ page: edit, publish, dashboard, check-in, cancel).
 | Agent entry point (commands, rules, artifact map) | [AGENTS.md](AGENTS.md) (`CLAUDE.md` points to it) |
 | Evaluation guide (isolation rules + report format) | [docs/evaluation-guide.md](docs/evaluation-guide.md) |
 | **Project state** (status + latest report per feature) | [docs/project-state.json](docs/project-state.json) |
-| Final integrated verification on `main` (evaluator workflow 1–18) | [docs/verification/](docs/verification/) |
+| Final integrated verification on `main` (evaluator workflow 1–18, clean clone, Linux) | [docs/verification/2026-11-28-main-cee4861.md](docs/verification/2026-11-28-main-cee4861.md) (+ raw logs) |
 
 Feature folders — each has `spec.md`, `plan.md`, `contract.md` and `evaluations/` (immutable reports):
 
