@@ -4,6 +4,7 @@ import { loadSession, requireOrganizer } from './auth/middleware.js';
 import { authRouter } from './auth/routes.js';
 import { eventsRouter } from './events/routes.js';
 import { salesRouter } from './sales/routes.js';
+import { partnerRouter } from './partner/routes.js';
 
 /**
  * Composition root. Every feature mounts its routers here (see docs/prd.md "Provides").
@@ -37,6 +38,7 @@ export function createApp({ pool, config }) {
   web.use('/organizer', requireOrganizer);
   web.use(eventsRouter({ pool, config })); // F03
   web.use(salesRouter({ pool, config })); // F04 storefront
+  app.use('/api/partner', partnerRouter({ pool, config })); // F05 partner API
 
   // --- fallbacks ---
   app.use((req, res) => {
