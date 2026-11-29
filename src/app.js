@@ -1,6 +1,7 @@
 import express from 'express';
 import { layout, html } from './lib/html.js';
 import { loadSession, requireOrganizer } from './auth/middleware.js';
+import { rejectCrossSite } from './auth/same-origin.js';
 import { authRouter } from './auth/routes.js';
 import { eventsRouter } from './events/routes.js';
 import { salesRouter } from './sales/routes.js';
@@ -33,6 +34,7 @@ export function createApp({ pool, config }) {
 
   // --- web (non-API) middleware: forms + session (F02) ---
   const web = express.Router();
+  web.use(rejectCrossSite); // CSRF: no state-changing form POST from another site
   web.use(express.urlencoded({ extended: false, limit: '20kb' }));
   web.use(loadSession(pool));
   app.use((req, res, next) => (req.path.startsWith('/api/') ? next() : web(req, res, next)));

@@ -3,6 +3,7 @@ import { createEvent, listOrganizerEvents, updateEvent, publishEvent, getOwnedEv
 import { loadOwnedEvent, notFoundPage } from './middleware.js';
 import { seatCounts, availableSeats } from './seats.js';
 import { renderSections } from './sections.js';
+import { flashFor, flashUrl } from './flash.js';
 import { organizerListPage, newEventPage, managementPage } from './views.js';
 
 /**
@@ -48,7 +49,7 @@ export function eventsRouter({ pool }) {
 
   router.get('/organizer/events/:id', owned, async (req, res, next) => {
     try {
-      const flash = req.query.ok ? { type: 'ok', text: String(req.query.ok), section: req.query.s ? String(req.query.s) : 'event' } : null;
+      const flash = flashFor(req.query.ok);
       await renderManagementPage(pool, req, res, { flash });
     } catch (err) {
       next(err);
@@ -67,7 +68,7 @@ export function eventsRouter({ pool }) {
           flash: { type: 'error', text: result.errors[0], section: 'event' },
         });
       }
-      res.redirect(303, `/organizer/events/${req.event.id}?ok=${encodeURIComponent('Evento atualizado')}`);
+      res.redirect(303, flashUrl(req.event.id, 'updated'));
     } catch (err) {
       next(err);
     }
@@ -78,7 +79,7 @@ export function eventsRouter({ pool }) {
       const result = await publishEvent(pool, req.user.id, req.event.id);
       if (result.notFound) return notFoundPage(res, req.user);
       if (result.error) return renderManagementPage(pool, req, res, { status: 409, flash: { type: 'error', text: result.error, section: 'event' } });
-      res.redirect(303, `/organizer/events/${req.event.id}?ok=${encodeURIComponent('Evento publicado')}`);
+      res.redirect(303, flashUrl(req.event.id, 'published'));
     } catch (err) {
       next(err);
     }

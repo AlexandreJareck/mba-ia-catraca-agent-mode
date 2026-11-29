@@ -219,6 +219,13 @@ da página. Os testes só encurtam esses tempos por variáveis de ambiente `GATE
   página 404 sem nenhum dado.
 - A página de gestão é extensível por um registro de seções (F03). Foi isso que permitiu construir a
   F06 e a F07 em paralelo, sem editar as views da F03.
+- Endurecimento depois da revisão pós-entrega (PR "Review hardening"), além do que o brief exige:
+  - **POSTs de formulário vindos de outro site são recusados** (`src/auth/same-origin.js`). Um POST
+    web cujo `Origin` é outro host, ou cujo `Sec-Fetch-Site` é `cross-site` ou `same-site`, recebe
+    403 antes de chegar a qualquer rota. Requisições sem esses cabeçalhos (curl, scripts) passam, e a
+    API de parceiros não é afetada, porque autentica por `X-Api-Key`.
+  - **As confirmações da página de gestão usam textos fixos** (`src/events/flash.js`). O redirect leva
+    só uma chave (`?ok=published`), então uma URL montada não consegue fazer a página exibir texto arbitrário.
 
 ## Fora de escopo
 

@@ -75,7 +75,7 @@ test('cancel succeeds with 303 and flash; cancelling again is rejected (F07-AC1,
   const id = await newEvent();
   const r = await a.post(`/organizer/events/${id}/cancel`);
   assert.equal(r.status, 303);
-  assert.equal(r.location, `/organizer/events/${id}?ok=${encodeURIComponent(CANCELLED_FLASH)}&s=cancel`);
+  assert.equal(r.location, `/organizer/events/${id}?ok=cancelled`);
   assert.equal(await eventStatus(id), 'cancelled');
   const { rows } = await t.pool.query('SELECT cancelled_at FROM events WHERE id = $1', [id]);
   assert.ok(rows[0].cancelled_at);
