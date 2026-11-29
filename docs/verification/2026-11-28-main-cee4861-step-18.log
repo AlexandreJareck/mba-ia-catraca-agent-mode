@@ -1,0 +1,83 @@
+## Step 18 — artifacts, reports, state, PRs (main at cee4861ca265d947dd8e6532fe595057553256cf)
+
+### Reports: each created in exactly one commit, never modified
+50bd0a8 2026-11-28 15:46:53 -0300 | commits=1 | docs/features/F01-platform-harness/evaluations/2026-11-28-1545-d5ebdc1.md
+dd64c25 2026-11-28 15:54:01 -0300 | commits=1 | docs/features/F02-accounts-access/evaluations/2026-11-28-1553-8f6c06c.md
+509133f 2026-11-28 15:56:53 -0300 | commits=1 | docs/features/F03-event-management/evaluations/2026-11-28-1555-e436063.md
+b98c997 2026-11-28 16:00:14 -0300 | commits=1 | docs/features/F04-ticket-sales-gateway/evaluations/2026-11-28-1558-5407dd1.md
+75d5c13 2026-11-28 16:14:01 -0300 | commits=1 | docs/features/F05-partner-api/evaluations/2026-11-28-1612-bd89a22.md
+57115da 2026-11-28 16:10:33 -0300 | commits=1 | docs/features/F06-checkin-dashboard/evaluations/2026-11-28-1609-4eb45e0.md
+7dd8e53 2026-11-28 16:14:31 -0300 | commits=1 | docs/features/F07-event-cancellation/evaluations/2026-11-28-1613-3863cae.md
+1b2a829 2026-11-28 16:23:56 -0300 | commits=1 | docs/features/F08-integrated-flow/evaluations/2026-11-28-1622-354b10b.md
+
+### Report header fields + verdict
+F01-platform-harness: 4 Overall verdict: **APPROVED
+F02-accounts-access: 4 Overall verdict: **APPROVED
+F03-event-management: 4 Overall verdict: APPROVED
+F04-ticket-sales-gateway: 4 Overall verdict: APPROVED
+F05-partner-api: 4 Overall verdict: APPROVED
+F06-checkin-dashboard: 4 Overall verdict: APPROVED
+F07-event-cancellation: 4 Overall verdict: **APPROVED
+F08-integrated-flow: 4 Overall verdict: APPROVED
+
+### Project state
+F01 done 1 docs/features/F01-platform-harness/evaluations/2026-11-28-1545-d5ebdc1.md EXISTS
+F02 done 2 docs/features/F02-accounts-access/evaluations/2026-11-28-1553-8f6c06c.md EXISTS
+F03 done 3 docs/features/F03-event-management/evaluations/2026-11-28-1555-e436063.md EXISTS
+F04 done 4 docs/features/F04-ticket-sales-gateway/evaluations/2026-11-28-1558-5407dd1.md EXISTS
+F05 done 6 docs/features/F05-partner-api/evaluations/2026-11-28-1612-bd89a22.md EXISTS
+F06 done 5 docs/features/F06-checkin-dashboard/evaluations/2026-11-28-1609-4eb45e0.md EXISTS
+F07 done 7 docs/features/F07-event-cancellation/evaluations/2026-11-28-1613-3863cae.md EXISTS
+F08 done 8 docs/features/F08-integrated-flow/evaluations/2026-11-28-1622-354b10b.md EXISTS
+
+### Spec/plan/contract per feature
+docs/features/F01-platform-harness/: contract.md evaluations plan.md spec.md 
+docs/features/F02-accounts-access/: contract.md evaluations plan.md spec.md 
+docs/features/F03-event-management/: contract.md evaluations plan.md spec.md 
+docs/features/F04-ticket-sales-gateway/: contract.md evaluations plan.md spec.md 
+docs/features/F05-partner-api/: contract.md evaluations plan.md spec.md 
+docs/features/F06-checkin-dashboard/: contract.md evaluations plan.md spec.md 
+docs/features/F07-event-cancellation/: contract.md evaluations plan.md spec.md 
+docs/features/F08-integrated-flow/: contract.md evaluations plan.md spec.md 
+
+### PRD checks
+features: 8
+R01 criteria-cites=4  R02 criteria-cites=8  R03 criteria-cites=6  R04 criteria-cites=3  R05 criteria-cites=9  R06 criteria-cites=6  R07 criteria-cites=7  R08 criteria-cites=8  R09 criteria-cites=6  R10 criteria-cites=5  R11 criteria-cites=12  R12 criteria-cites=5  R13 criteria-cites=10  
+graph edges: 14  XF criteria: 14
+XF-01 in contracts: F01-platform-harness F02-accounts-access | XF-02 in contracts: F01-platform-harness F03-event-management | XF-03 in contracts: F03-event-management | XF-04 in contracts: F04-ticket-sales-gateway | XF-05 in contracts: F04-ticket-sales-gateway | XF-06 in contracts: F05-partner-api | XF-07 in contracts: F01-platform-harness F05-partner-api | XF-08 in contracts: F06-checkin-dashboard | XF-09 in contracts: F06-checkin-dashboard | XF-10 in contracts: F07-event-cancellation | XF-11 in contracts: F07-event-cancellation | XF-12 in contracts: F08-integrated-flow | XF-13 in contracts: F08-integrated-flow | XF-14 in contracts: F08-integrated-flow | 
+
+### Out of scope section
+285:## 7. Out of scope
+
+### AGENTS.md / CLAUDE.md
+9:| Start everything (build + DB + migrations + seed) | `npm run up` | `docker compose up -d --build --wait`; product at http://localhost:3000 (web **and** partner API) |
+10:| Stop everything `up` started | `npm run down` | `docker compose down --remove-orphans` (DB volume kept; seed is idempotent) |
+11:| Gates (syntax check + all automated tests in containers) | `npm run gates` | isolated compose project `catraca-gates`, tmpfs Postgres, fast gateway timings; exits non-zero on failure |
+12:| Integrated evaluator flow (needs `npm run up`) | `node scripts/evaluator-flow.mjs` | replays evaluator steps 2–16, ~3 min (real gateway timings) |
+13:| Concurrency burst (needs `npm run up`) | `bash scripts/burst.sh 5` | brief step 15 pipeline on N fresh events |
+26:7. `npm run gates` must pass before opening/merging a PR. One feature per branch (`feat/fxx-…`), merged through a PR.
+30:## Artifact map
+All agent instructions for this repository live in [AGENTS.md](AGENTS.md). Read it first and follow it.
+
+### Parallel wave W5 PR commits (GitHub API)
+PR #6 F05: Partner API (wave W5, parallel) | MERGED 2026-11-28T19:15:08Z
+  dd96ef7 2026-11-28T19:05:01Z Alexandre Jareck | feat(F05): partner router skeleton with API key guard (401)
+  d42db08 2026-11-28T19:05:27Z Alexandre Jareck | feat(F05): partner events list, purchase and ticket lookup routes
+  bd89a22 2026-11-28T19:06:54Z Alexandre Jareck | test(F05): partner API contract, precedence and concurrency tests
+  75d5c13 2026-11-28T19:14:01Z Catraca Evaluator Agent | eval(F05): APPROVED at bd89a22
+  3290589 2026-11-28T19:14:28Z Alexandre Jareck | Merge remote-tracking branch 'origin/main' into feat/f05-partner-api
+  fd0c212 2026-11-28T19:15:00Z Alexandre Jareck | chore(state): F05 done (approved)
+PR #5 F06: Check-in & Dashboard (wave W5, parallel) | MERGED 2026-11-28T19:12:52Z
+  2c265cc 2026-11-28T19:02:55Z Alexandre Jareck | feat(F06): register empty dashboard and check-in sections, wire router
+  78eb94e 2026-11-28T19:03:08Z Alexandre Jareck | feat(F06): dashboard service and Painel section (R12)
+  78bb213 2026-11-28T19:03:25Z Alexandre Jareck | feat(F06): check-in service, route and section (R10)
+  4eb45e0 2026-11-28T19:05:52Z Alexandre Jareck | test(F06): check-in order/concurrency and dashboard integration tests
+  57115da 2026-11-28T19:10:33Z Catraca Evaluator Agent | eval(F06): APPROVED at 4eb45e0
+  c917e10 2026-11-28T19:12:44Z Alexandre Jareck | chore(state): F06 done (approved)
+PR #7 F07: Event Cancellation (wave W5, parallel) | MERGED 2026-11-28T19:16:06Z
+  ce11b94 2026-11-28T19:05:21Z Alexandre Jareck | feat(F07): cancelEvent service under the event row lock
+  6511685 2026-11-28T19:05:23Z Alexandre Jareck | feat(F07): cancel route and management-page section, wired in app.js
+  3863cae 2026-11-28T19:06:28Z Alexandre Jareck | test(F07): cancellation integration tests (races, late responses, both channels)
+  7dd8e53 2026-11-28T19:14:31Z Catraca Evaluator Agent | eval(F07): APPROVED at 3863cae
+  c692a0b 2026-11-28T19:15:12Z Alexandre Jareck | Merge remote-tracking branch 'origin/main' into feat/f07-event-cancellation
+  cb10bca 2026-11-28T19:15:57Z Alexandre Jareck | chore(state): F07 done (approved)
