@@ -1,0 +1,243 @@
+*
+* If you need ICU with non-English locales and legacy charset support, install
+* package icu-data-full.
+*
+## Environment
+$ cat /etc/os-release | head -2; uname -sr; node -v; npm -v; git --version; docker version --format "docker server {{.Server.Version}}"; docker compose version
+NAME="Alpine Linux"
+ID=alpine
+Linux 6.6.87.2-microsoft-standard-WSL2
+v22.23.5
+10.9.1
+git version 2.47.2
+docker server 28.4.0
+Docker Compose version v2.33.0
+[exit 0]
+date: 2026-11-29T14:50:57+00:00
+
+## Step 1 — clean clone + single start command
+$ git clone -q https://github.com/AlexandreJareck/mba-ia-catraca-agent-mode /work/catraca-clean && cd /work/catraca-clean && git log -1 --format='main at %H (%s)' && ls -A | head -30
+main at cfea80f3b61ab48134954bea814b7dd172c32215 (Merge pull request #11 from AlexandreJareck/fix/review-hardening)
+.dockerignore
+.git
+.gitattributes
+.gitignore
+AGENTS.md
+CLAUDE.md
+Dockerfile
+README.md
+docker-compose.gates.yml
+docker-compose.yml
+docs
+package-lock.json
+package.json
+scripts
+src
+test
+[exit 0]
+$ docker ps -a --filter label=com.docker.compose.project=catraca -q | wc -l; docker volume ls -q | grep -c "^catraca_" || true
+0
+0
+[exit 0]
+$ npm run up 2>&1 | tail -6
+ Container catraca-app-1  Healthy
+
+Catraca is up.
+  WEB = http://localhost:3000
+  API = http://localhost:3000/api/partner
+  Partner key: catraca-partner-key-2026
+[exit 0]
+up took 11s
+$ curl -s -w " HTTP %{http_code}\n" $WEB/health
+{"status":"ok"} HTTP 200
+[exit 0]
+$ curl -s -o /dev/null -w "seed login organizer A: %{http_code} -> %{redirect_url}\n" -d "email=organizador.a@catraca.test&password=catraca123" $WEB/login
+seed login organizer A: 303 -> http://localhost:3000/organizer
+[exit 0]
+
+## Steps 2-16 — scripts/evaluator-flow.mjs (real gateway timings)
+$ docker compose exec -T app printenv | grep -c GATEWAY_ || true
+0
+[exit 0]
+$ WEB=$WEB KEY=$KEY node scripts/evaluator-flow.mjs
+Evaluator flow against WEB=http://localhost:3000 API=http://localhost:3000 (run MX1YIMO0)
+
+PASS [step  1] product reachable with seed loaded (organizer A signed in) — health 200
+PASS [step  2] draft E1 absent from storefront (signed out)
+PASS [step  2] draft E1 absent from API list — evt_g2unvupb344t
+PASS [step  3] event dated yesterday is rejected — HTTP 422
+PASS [step  4] published E1 on storefront
+PASS [step  4] E1 in API with availableSeats 2 and priceCents 10000 — {"id":"evt_g2unvupb344t","name":"E1 Flow MX1YIMO0","startsAt":"2026-12-29T11:51:00-03:00","priceCents":10000,"availableSeats":2}
+PASS [step  5] new participant registered through the UI — HTTP 303
+PASS [step  5] storefront purchase answered and shows pendente in Meus ingressos — HTTP 303, pendente
+PASS [step  5] ticket confirmado within 5 s (reloading), with event, status and code — after 3.1s, code C1=VPU2AYS8
+PASS [step  6] API purchase 0004 -> 202 pending — 202 {"ticketId":"tkt_cvnr84grp259","code":"D6ARA679","status":"pending"}
+PASS [step  6] E1 availableSeats 0
+PASS [step  7] API purchase before 30 s -> 409 sold_out — 409 {"error":"sold_out"} at 0.0s
+PASS [step  7] storefront shows Ingressos esgotados to the participant
+      … waiting 45s
+PASS [step  8] T2 declined after 45 s — {"ticketId":"tkt_cvnr84grp259","code":"D6ARA679","eventId":"evt_g2unvupb344t","status":"declined","checkedIn":false}
+PASS [step  8] E1 availableSeats back to 1
+PASS [step  8] T3 confirmed within 5 s — after 3.0s
+PASS [step  9] reducing E1 capacity to 1 is rejected — HTTP 422
+PASS [step  9] price 150,00 + capacity 3 accepted — HTTP 303
+PASS [step  9] T4 confirmed
+PASS [step  9] E1 dashboard: Confirmados 3, Pendentes 0, Check-ins 0, Vagas 0, Receita R$ 350,00, Estornados 0 — Confirmados 3, Pendentes 0, Check-ins 0, Vagas disponíveis 0, Receita R$ 350,00, Estornados 0
+PASS [step 10] C1 -> Entrada liberada — Entrada liberada
+PASS [step 10] C1 again -> Ingresso já utilizado — Ingresso já utilizado
+PASS [step 10] C2 -> Ingresso não confirmado — Ingresso não confirmado
+PASS [step 10] ZZZZZZZZ -> Ingresso inválido para este evento — Ingresso inválido para este evento
+PASS [step 10] dashboard Check-ins 1 — Confirmados 3, Pendentes 0, Check-ins 1, Vagas disponíveis 0, Receita R$ 350,00, Estornados 0
+PASS [step 11] organizer B list does not show E1
+PASS [step 11] organizer B opening E1 URL sees no E1 data — HTTP 404
+PASS [step 11] E2 bought via API (C3) — evt_4djbrhcxbmci 7XQ5V523
+PASS [step 11] seed participant opening E1 URL sees no E1 data — HTTP 403
+PASS [step 11] visitor opening E1 URL sees no E1 data — HTTP 302 -> /login
+PASS [step 11] C3 at E1 check-in -> Ingresso inválido para este evento — Ingresso inválido para este evento
+PASS [step 12] T6 confirmed, T5 still pending
+PASS [step 12] E3 cancelled before 30 s from T5 — HTTP 303 at 3.1s
+PASS [step 13] E3 absent from storefront
+PASS [step 13] E3 absent from API list
+PASS [step 13] API purchase of E3 -> 404 event_not_available — 404 {"error":"event_not_available"}
+PASS [step 13] within 10 s T6 refunded and T5 cancelled — after 0.0s
+PASS [step 13] E3 management page does not allow editing — edit POST HTTP 409
+      … waiting 42s
+PASS [step 14] T5 still cancelled 45 s after its purchase — {"ticketId":"tkt_mtwnupbdat3u","code":"4BRA6QGG","eventId":"evt_x55yudapxrfn","status":"cancelled","checkedIn":false}
+PASS [step 14] C6 at E3 check-in -> Evento cancelado — Evento cancelado
+PASS [step 14] E3 dashboard: 0, 0, 0, 0, R$ 0,00, Estornados 1 — Confirmados 0, Pendentes 0, Check-ins 0, Vagas disponíveis 0, Receita R$ 0,00, Estornados 1
+PASS [step 15] E4: 30 concurrent API purchases -> 5 x 202, 25 x 409 — 5 x 202, 25 x 409
+PASS [step 15] E4: dashboard Confirmados 5 and Vagas disponíveis 0 within 10 s — Confirmados 5, Pendentes 0, Check-ins 0, Vagas disponíveis 0, Receita R$ 50,00, Estornados 0
+PASS [step 15] E5: 30 concurrent API purchases -> 5 x 202, 25 x 409 — 5 x 202, 25 x 409
+PASS [step 15] E5: dashboard Confirmados 5 and Vagas disponíveis 0 within 10 s — Confirmados 5, Pendentes 0, Check-ins 0, Vagas disponíveis 0, Receita R$ 50,00, Estornados 0
+PASS [step 16] GET /api/partner/events no key -> 401 unauthorized — 401 {"error":"unauthorized"}
+PASS [step 16] GET /api/partner/events wrong key -> 401 unauthorized — 401 {"error":"unauthorized"}
+PASS [step 16] POST /api/partner/events/:id/purchases no key -> 401 unauthorized — 401 {"error":"unauthorized"}
+PASS [step 16] POST /api/partner/events/:id/purchases wrong key -> 401 unauthorized — 401 {"error":"unauthorized"}
+PASS [step 16] GET /api/partner/tickets/:id no key -> 401 unauthorized — 401 {"error":"unauthorized"}
+PASS [step 16] GET /api/partner/tickets/:id wrong key -> 401 unauthorized — 401 {"error":"unauthorized"}
+PASS [step 16] cardNumber "123" -> 422 invalid_request — 422 {"error":"invalid_request"}
+PASS [step 16] unknown ticketId -> 404 ticket_not_found — 404 {"error":"ticket_not_found"}
+
+53 checks, 53 passed, 0 failed (108.0s)
+[exit 0]
+
+## Step 15 extra — brief pipeline burst on 8 more fresh events
+$ WEB=$WEB KEY=$KEY bash scripts/burst.sh 8
+== round 1: event evt_8ekkfahngfkv (listed in API: true)
+      5 202
+     25 409
+   PASS 5 x 202 / 25 x 409
+   PASS dashboard Confirmados 5 / Vagas disponíveis 0
+== round 2: event evt_6mrf4q9vre3w (listed in API: true)
+      5 202
+     25 409
+   PASS 5 x 202 / 25 x 409
+   PASS dashboard Confirmados 5 / Vagas disponíveis 0
+== round 3: event evt_az57zgfgyuhh (listed in API: true)
+      5 202
+     25 409
+   PASS 5 x 202 / 25 x 409
+   PASS dashboard Confirmados 5 / Vagas disponíveis 0
+== round 4: event evt_3kp9s9y7ys39 (listed in API: true)
+      5 202
+     25 409
+   PASS 5 x 202 / 25 x 409
+   PASS dashboard Confirmados 5 / Vagas disponíveis 0
+== round 5: event evt_cq4cnja7v7ft (listed in API: true)
+      5 202
+     25 409
+   PASS 5 x 202 / 25 x 409
+   PASS dashboard Confirmados 5 / Vagas disponíveis 0
+== round 6: event evt_h7bz6xccp5m4 (listed in API: true)
+      5 202
+     25 409
+   PASS 5 x 202 / 25 x 409
+   PASS dashboard Confirmados 5 / Vagas disponíveis 0
+== round 7: event evt_qshh4ukzgvfx (listed in API: true)
+      5 202
+     25 409
+   PASS 5 x 202 / 25 x 409
+   PASS dashboard Confirmados 5 / Vagas disponíveis 0
+== round 8: event evt_qgu4f5i8uri9 (listed in API: true)
+      5 202
+     25 409
+   PASS 5 x 202 / 25 x 409
+   PASS dashboard Confirmados 5 / Vagas disponíveis 0
+burst: 8 rounds, 0 failures
+[exit 0]
+
+## Step 16 — manual curl of auth/validation errors
+$ curl -s -w " %{http_code}\n" $API/api/partner/events
+{"error":"unauthorized"} 401
+[exit 0]
+$ curl -s -w " %{http_code}\n" -H "X-Api-Key: errada" $API/api/partner/events
+{"error":"unauthorized"} 401
+[exit 0]
+$ curl -s -w " %{http_code}\n" -X POST -H "Content-Type: application/json" -d "{\"buyerEmail\":\"a@b.co\",\"cardNumber\":\"4000000000000001\"}" $API/api/partner/events/x/purchases
+{"error":"unauthorized"} 401
+[exit 0]
+$ curl -s -w " %{http_code}\n" -X POST -H "X-Api-Key: errada" -H "Content-Type: application/json" -d "{\"buyerEmail\":\"a@b.co\",\"cardNumber\":\"4000000000000001\"}" $API/api/partner/events/x/purchases
+{"error":"unauthorized"} 401
+[exit 0]
+$ curl -s -w " %{http_code}\n" $API/api/partner/tickets/tkt_x
+{"error":"unauthorized"} 401
+[exit 0]
+$ curl -s -w " %{http_code}\n" -H "X-Api-Key: errada" $API/api/partner/tickets/tkt_x
+{"error":"unauthorized"} 401
+[exit 0]
+$ curl -s -w ' %{http_code}\n' -X POST -H 'X-Api-Key: catraca-partner-key-2026' -H 'Content-Type: application/json' -d '{"buyerEmail":"a@b.co","cardNumber":"123"}' http://localhost:3000/api/partner/events/evt_g2unvupb344t/purchases
+{"error":"invalid_request"} 422
+[exit 0]
+$ curl -s -w ' %{http_code}\n' -H 'X-Api-Key: catraca-partner-key-2026' http://localhost:3000/api/partner/tickets/tkt_inexistente
+{"error":"ticket_not_found"} 404
+[exit 0]
+
+## Step 17 — gates, stop, restart
+$ npm run gates 2>&1 | grep -E "^gates-1  \| # (tests|pass|fail)|check-syntax|GATES"
+gates-1  | > node scripts/check-syntax.mjs && node --test --test-concurrency=1 "test/**/*.test.js"
+gates-1  | check-syntax: 62 files, 0 failed
+gates-1  | # tests 94
+gates-1  | # pass 94
+gates-1  | # fail 0
+GATES PASSED
+[exit 0]
+$ npm run down 2>&1 | tail -3
+ Container catraca-db-1  Removed
+ Network catraca_default  Removing
+ Network catraca_default  Removed
+[exit 0]
+$ echo "project containers (running or stopped): $(docker ps -a --filter label=com.docker.compose.project=catraca -q | wc -l)"; echo "gates containers: $(docker ps -a --filter label=com.docker.compose.project=catraca-gates -q | wc -l)"; docker ps --format "{{.Names}}" | grep -i catraca || echo "docker ps: no catraca container"
+project containers (running or stopped): 0
+gates containers: 0
+docker ps: no catraca container
+[exit 0]
+$ curl -s -m 3 $WEB/health || echo "curl exit $? — port 3000 not answering"
+curl exit 7 — port 3000 not answering
+[exit 0]
+$ npm run up 2>&1 | tail -2
+  API = http://localhost:3000/api/partner
+  Partner key: catraca-partner-key-2026
+[exit 0]
+$ docker compose logs app 2>&1 | grep -E "seed applied|listening|rror" | tail -4
+app-1  | [catraca] schema ready, seed applied (3 accounts)
+app-1  | [catraca] listening on :3000 (web + partner API)
+[exit 0]
+$ curl -s -o /dev/null -w 'organizador.a login after restart: %{http_code} -> %{redirect_url}\n' -d 'email=organizador.a@catraca.test&password=catraca123' http://localhost:3000/login
+organizador.a login after restart: 303 -> http://localhost:3000/organizer
+[exit 0]
+$ curl -s -o /dev/null -w 'organizador.b login after restart: %{http_code} -> %{redirect_url}\n' -d 'email=organizador.b@catraca.test&password=catraca123' http://localhost:3000/login
+organizador.b login after restart: 303 -> http://localhost:3000/organizer
+[exit 0]
+$ curl -s -o /dev/null -w 'participante login after restart: %{http_code} -> %{redirect_url}\n' -d 'email=participante@catraca.test&password=catraca123' http://localhost:3000/login
+participante login after restart: 303 -> http://localhost:3000/
+[exit 0]
+$ docker compose exec -T db psql -U catraca -d catraca -tAc "select email, role from users where email like '%@catraca.test' order by email"
+organizador.a@catraca.test|organizer
+organizador.b@catraca.test|organizer
+participante@catraca.test|participant
+[exit 0]
+$ npm run down 2>&1 | tail -1; docker ps -a --filter label=com.docker.compose.project=catraca -q | wc -l
+ Network catraca_default  Removed
+0
+[exit 0]
+finished: 2026-11-29T14:54:24+00:00
