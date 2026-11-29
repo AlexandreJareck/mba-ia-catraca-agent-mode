@@ -4,24 +4,30 @@ import { lockEvent } from '../events/service.js';
 import { seatCounts, availableSeats } from '../events/seats.js';
 import { isValidCardNumber, simulateGateway } from './gateway.js';
 
+/** On sale = published (not draft, not cancelled) and not yet started. */
+export const isOnSale = (event, now = new Date()) => event.status === 'published' && new Date(event.starts_at).getTime() > now.getTime();
+
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/** Published, non-cancelled events with their available seats (R02, R05). One query, no N+1. */
+/**
+ * Published, non-cancelled events with their available seats (R02, R05). One query, no N+1.
+ * An event whose start time has passed is no longer on sale, so it is left out too.
+ */
 export async function listAvailableEvents(pool) {
   const { rows } = await pool.query(`
     SELECT e.*,
            count(t.id) FILTER (WHERE t.status IN ('pending', 'confirmed'))::int AS occupied
       FROM events e
       LEFT JOIN tickets t ON t.event_id = e.id
-     WHERE e.status = 'published'
+     WHERE e.status = 'published' AND e.starts_at > now()
      GROUP BY e.id
      ORDER BY e.starts_at, e.created_at`);
   return rows.map((e) => ({ ...e, available: availableSeats(e, { occupied: e.occupied }) }));
 }
 
-/** A published event with its available seats, or null (drafts and cancelled are not public). */
+/** A published, not yet started event with its available seats, or null (drafts, cancelled and past events are not public). */
 export async function getPublicEvent(pool, eventId) {
-  const { rows } = await pool.query(`SELECT * FROM events WHERE id = $1 AND status = 'published'`, [eventId]);
+  const { rows } = await pool.query(`SELECT * FROM events WHERE id = $1 AND status = 'published' AND starts_at > now()`, [eventId]);
   const event = rows[0];
   if (!event) return null;
   const counts = await seatCounts(pool, eventId);
@@ -43,7 +49,7 @@ export async function purchaseTicket(pool, config, { eventId, channel, userId = 
 
   return withTransaction(pool, async (client) => {
     const event = await lockEvent(client, eventId);
-    if (!event || event.status !== 'published') return { error: 'event_not_available' };
+    if (!event || !isOnSale(event)) return { error: 'event_not_available' };
     const counts = await seatCounts(client, eventId);
     if (counts.occupied >= event.capacity) return { error: 'sold_out' };
 
