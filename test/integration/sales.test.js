@@ -190,3 +190,27 @@ test('purchaseTicket error contract for the partner channel', async () => {
   assert.equal(first.ticket.user_id, null);
   assert.deepEqual(await purchaseTicket(t.pool, t.config, { ...ok, eventId: full }), { error: 'sold_out' });
 });
+
+test('gateway window starts after the event lock is acquired, not at BEGIN (F04-AC3)', async () => {
+  const id = await newEvent({ capacity: '2' });
+  const holdMs = 800;
+  const holder = await t.pool.connect();
+  let purchase;
+  try {
+    await holder.query('BEGIN');
+    await holder.query('SELECT id FROM events WHERE id = $1 FOR UPDATE', [id]);
+    purchase = purchaseTicket(t.pool, t.config, { eventId: id, channel: 'partner', buyerEmail: 'lock@example.com', cardNumber: '4000000000000001' });
+    await sleep(holdMs);
+    await holder.query('COMMIT');
+  } finally {
+    holder.release();
+  }
+  const { ticket } = await purchase;
+  const { rows } = await t.pool.query(
+    `SELECT extract(epoch FROM (c.respond_at - t.created_at)) * 1000 AS ms
+       FROM gateway_charges c JOIN tickets t ON t.id = c.ticket_id WHERE t.id = $1`,
+    [ticket.id],
+  );
+  // created_at is the purchase's BEGIN; respond_at must include the time spent waiting for the lock.
+  assert.ok(Number(rows[0].ms) >= holdMs + t.config.gateway.fastMinMs - 50, `respond_at only ${rows[0].ms} ms after BEGIN`);
+});

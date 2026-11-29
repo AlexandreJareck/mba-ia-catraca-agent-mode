@@ -14,7 +14,8 @@ input: { eventId, channel: 'storefront'|'partner', userId|null, buyerEmail, card
 4. counts = seatCounts(client, eventId); if counts.occupied >= capacity → ROLLBACK, { error: 'sold_out' }
 5. INSERT tickets (status 'pending', price_cents = events.price_cents, code = newTicketCode(), card_last4)
    (retry with a new code on unique violation, inside a savepoint)
-6. INSERT gateway_charges (outcome, respond_at = now() + delay) from simulateGateway(cardNumber)
+6. INSERT gateway_charges (outcome, respond_at = clock_timestamp() + delay) from simulateGateway(cardNumber)
+   (clock_timestamp, not now(): the window starts after the event lock is acquired, not at BEGIN)
 7. COMMIT → return { ticket } immediately (no gateway wait)            (R06)
 ```
 
