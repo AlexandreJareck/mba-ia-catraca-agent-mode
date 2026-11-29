@@ -65,9 +65,11 @@ export async function purchaseTicket(pool, config, { eventId, channel, userId = 
       }
     }
 
+    // clock_timestamp(), not now(): now() is the transaction start, so time spent waiting for the
+    // event lock under concurrency would shorten the gateway window seen by the buyer.
     await client.query(
       `INSERT INTO gateway_charges (id, ticket_id, outcome, respond_at)
-       VALUES ($1, $2, $3, now() + ($4 || ' milliseconds')::interval)`,
+       VALUES ($1, $2, $3, clock_timestamp() + ($4 || ' milliseconds')::interval)`,
       [newId('chg'), ticket.id, gateway.outcome, String(gateway.delayMs)],
     );
     return { ticket };
