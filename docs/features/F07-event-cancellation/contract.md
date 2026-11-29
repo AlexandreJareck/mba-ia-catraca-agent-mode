@@ -24,6 +24,7 @@ tests (F04 `purchaseTicket({ channel: 'partner' })`) and end to end by F08.
 | C8 | Race purchases vs cancellation | `npm run gates` → `cancellation racing purchases leaves no pending or confirmed ticket` and `late approval after cancellation is ignored` | pass |
 | C9 | Partner-channel tickets transitioned (XF-11) | `npm run gates` → `cancellation transitions storefront and partner tickets` | passes |
 | C10 | Owner only (R13) | `curl -s -b jb -w "%{http_code}" -X POST $WEB/organizer/events/$P/cancel` | 404 `Evento não encontrado`; P still published |
+| C12 | Cancel confirmation (XF-10) | on a published event: `curl -s -b ja -o /dev/null -w "%{http_code} %{redirect_url}" -X POST $WEB/organizer/events/$P/cancel`; open the redirect URL | 303 to `/organizer/events/$P?ok=cancelled`; page shows `Evento cancelado. Ingressos confirmados foram estornados e pendentes cancelados.` and `<p id="cancelled-banner">Evento cancelado</p>` |
 | C11 | Automated tests | `npm run gates` | exit 0, `cancellation.test.js` passes |
 
 ## Mapping
@@ -36,6 +37,6 @@ tests (F04 `purchaseTicket({ channel: 'partner' })`) and end to end by F08.
 | F07-AC4 | C4, C8 |
 | F07-AC5 | C6 |
 | F07-AC6 | C7 |
-| XF-10 (F03 → F07) | C2, C6, C10 |
+| XF-10 (F03 → F07) | C2, C6, C10, C12 |
 | XF-11 (F04 → F07) | C3, C4, C8, C9 |
 | all | C11 |

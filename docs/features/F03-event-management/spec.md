@@ -52,6 +52,12 @@ renderSections(ctx)      // used by the management page
 re-render the page via `renderManagementPage(req, res, { status, flash })` (exported by
 `src/events/routes.js`).
 
+## Redirect confirmations (`src/events/flash.js`) — review hardening, F03-AC8
+
+POST handlers that redirect use `flashUrl(eventId, key)` → `/organizer/events/:id?ok=<key>`; the GET
+handler resolves the text with `flashFor(req.query.ok)` from a fixed registry (`updated` → `Evento atualizado`,
+`published` → `Evento publicado`; F07 registers `cancelled`). Unknown keys or free text show nothing.
+
 ## Seats (`src/events/seats.js`)
 
 `seatCounts(db, eventId)` → `{ pending, confirmed, occupied }` (counts by status);

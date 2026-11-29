@@ -76,6 +76,7 @@ organizers, DB-backed sessions, role guards for the organizer area.
 - Middleware (`src/auth/middleware.js`): `loadSession` (sets `req.user = { id, name, email, role }` or `null`),
   `requireParticipant`, `requireOrganizer` (visitor → `302 /login`; participant → `403` page without data).
 - Navigation bar showing the signed-in user and the links allowed for the role.
+- `src/auth/same-origin.js`: `rejectCrossSite`, mounted for every web (non-`/api`) request: a state-changing form POST coming from another site gets `403` before any route runs (post-delivery review hardening).
 
 **Consumes**: F01 (schema `users`/`sessions`, seed accounts, `passwords`, `layout`).
 
@@ -84,6 +85,7 @@ organizers, DB-backed sessions, role guards for the organizer area.
 - **F02-AC2** `/login` with valid credentials starts a session (HttpOnly cookie); wrong credentials show `E-mail ou senha inválidos` and start no session.
 - **F02-AC3** `POST /logout` ends the session; the old cookie no longer authenticates.
 - **F02-AC4** Visitor opening any `/organizer` URL is redirected to `/login` and sees no organizer data; a participant gets `403` with no organizer data (R13).
+- **F02-AC5** A web form POST whose `Origin` is another host, or whose `Sec-Fetch-Site` is `cross-site`/`same-site`, is rejected with `403` and changes nothing (no session, no account, no event change); same-origin POSTs and requests without those headers (curl) work as before; the partner API is not affected (review hardening, beyond the brief).
 
 ### F03 — Event Management
 
@@ -99,6 +101,7 @@ helpers (R05).
 - `src/events/seats.js`: `seatCounts(client, eventId)` → `{ pending, confirmed, occupied }`, `availableSeats(event, counts)` (R05).
 - `src/events/middleware.js`: `loadOwnedEvent` (404 page with no event data when not the owner).
 - `src/events/sections.js`: management-page section registry `registerSection({ id, order, render })` used by F06/F07 to add blocks to the management page without editing F03 views.
+- `src/events/flash.js`: confirmation messages after a redirect, `registerFlash(key, { text, section })`, `flashFor(key)`, `flashUrl(eventId, key)`; the redirect carries only `?ok=<key>` (review hardening).
 
 **Consumes**: F01 (schema, libs, layout), F02 (`requireOrganizer`, `req.user`).
 
@@ -110,6 +113,7 @@ helpers (R05).
 - **F03-AC5** Publishing a draft makes it `published`; publishing an already published or cancelled event is rejected (R02, R11).
 - **F03-AC6** Every event has its own management URL `/organizer/events/{id}` where the owner edits and publishes it and where F06/F07 sections render (R04).
 - **F03-AC7** Organizer B's list never contains A's events, and B opening (GET) or posting to (POST) any URL of A's event gets a 404 page showing none of A's data (name, numbers, tickets) (R13).
+- **F03-AC8** After edit/publish the management page shows a confirmation from a fixed registry (`?ok=updated`, `?ok=published`); a crafted `?ok=` with any other text shows nothing (review hardening, beyond the brief).
 
 ### F04 — Ticket Sales & Simulated Gateway
 
@@ -180,7 +184,7 @@ concurrency, simulated asynchronous gateway, "Meus ingressos".
 **Provides**: management section `cancel` (via F03 registry), `POST /organizer/events/:id/cancel`,
 `src/cancellation/service.js` (`cancelEvent(organizerId, eventId)`).
 
-**Consumes**: F03 (management page, `loadOwnedEvent`, `lockEvent`, `registerSection`, event status), F04 (ticket statuses, gateway worker conditional apply).
+**Consumes**: F03 (management page, `loadOwnedEvent`, `lockEvent`, `registerSection`, `registerFlash`/`flashUrl`, event status), F04 (ticket statuses, gateway worker conditional apply).
 
 **Acceptance criteria**
 - **F07-AC1** Only a published event can be cancelled; cancelling a draft or an already cancelled event is rejected (R11).

@@ -35,7 +35,7 @@ Section `cancel` (order 30) on the management page:
 - draft → note `Publique o evento para poder cancelá-lo`.
 
 `POST /organizer/events/:id/cancel` (`requireOrganizer`, `loadOwnedEvent`): success → `303` back to
-the management page with flash `Evento cancelado. Ingressos confirmados foram estornados e pendentes cancelados.`;
+the management page (`?ok=cancelled`, a key F07 registers with F03's `registerFlash`) showing the flash `Evento cancelado. Ingressos confirmados foram estornados e pendentes cancelados.` in the `cancel` section;
 not published → `409` management page with `Só eventos publicados podem ser cancelados`.
 
 ## Files

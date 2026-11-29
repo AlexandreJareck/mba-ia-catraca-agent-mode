@@ -22,6 +22,7 @@
 | C9 | Participant/visitor blocked (XF-03, R13) | `curl -s -b jp -w "%{http_code}" $WEB/organizer/events/$E`; without cookie same URL | 403 / 302 to `/login`; no event data in body |
 | C10 | Persistence across restart (XF-02) | `npm run down && npm run up`; `curl -s -b <fresh A jar> $WEB/organizer` | E still listed with same data; price displayed `R$ 100,00` |
 | C11 | Capacity edit races purchases (R07) | `npm run gates` → test `capacity edit racing purchases never exceeds capacity` | passes |
+| C13 | Fixed confirmations (F03-AC8) | publish a draft: `curl -s -b ja -o /dev/null -w "%{redirect_url}" -X POST $WEB/organizer/events/$E/publish`, open it; edit with valid data and open the redirect; `curl -s -b ja "$WEB/organizer/events/$E?ok=Pague%20no%20pix&s=cancel"` | redirects end in `?ok=published` / `?ok=updated` and the pages show `Evento publicado` / `Evento atualizado`; the crafted URL returns 200 and its body contains neither `Pague no pix` nor a `class="flash` element |
 | C12 | Automated tests | `npm run gates` | exit 0, `events.test.js` and `validation.test.js` pass |
 
 ## Mapping
@@ -35,6 +36,7 @@
 | F03-AC5 | C6 |
 | F03-AC6 | C7 |
 | F03-AC7 | C8 |
+| F03-AC8 | C13, C12 (`hardening.test.js`) |
 | XF-02 (F01 → F03) | C1 (cents), C10 |
 | XF-03 (F02 → F03) | C7, C9 |
 | all | C12 |
