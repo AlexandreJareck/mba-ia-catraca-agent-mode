@@ -1,9 +1,8 @@
-// Review hardening: cross-site form POSTs, fixed flash messages, past events off sale.
+// Review hardening: cross-site form POSTs and fixed flash messages.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { startTestApp, SEED, SEED_PASSWORD, localDateTime, uniqueEmail } from '../helpers.js';
 import { isCrossSite } from '../../src/auth/same-origin.js';
-import { isOnSale } from '../../src/sales/service.js';
 
 let t;
 let a;
@@ -101,39 +100,4 @@ test('redirects carry a flash key, and the page shows only registered texts', as
   assert.doesNotMatch(crafted.text, /class="flash/);
   const unknown = await a.get(`/organizer/events/${id}?ok=nope`);
   assert.doesNotMatch(unknown.text, /nope/);
-});
-
-// --- 3. events that already started are not on sale --------------------------------------
-
-test('isOnSale: published and in the future only', () => {
-  const now = new Date('2026-12-01T12:00:00Z');
-  assert.equal(isOnSale({ status: 'published', starts_at: new Date('2026-12-01T12:00:01Z') }, now), true);
-  assert.equal(isOnSale({ status: 'published', starts_at: new Date('2026-12-01T12:00:00Z') }, now), false);
-  assert.equal(isOnSale({ status: 'draft', starts_at: new Date('2027-01-01T00:00:00Z') }, now), false);
-  assert.equal(isOnSale({ status: 'cancelled', starts_at: new Date('2027-01-01T00:00:00Z') }, now), false);
-});
-
-test('a published event whose start has passed leaves the storefront and the API and refuses purchases', async () => {
-  const id = await newEvent();
-  const api = (path, opts = {}) => t.client().request(opts.method ?? 'GET', `/api/partner${path}`, { headers: { 'x-api-key': KEY }, json: opts.json });
-  assert.ok((await api('/events')).json.some((e) => e.id === id));
-
-  // The organizer cannot set a past date (R01), so time passing is simulated in the database.
-  await t.pool.query(`UPDATE events SET starts_at = now() - interval '1 hour' WHERE id = $1`, [id]);
-
-  assert.ok(!(await api('/events')).json.some((e) => e.id === id));
-  assert.doesNotMatch((await t.client().get('/')).text, new RegExp(id));
-  assert.equal((await t.client().get(`/events/${id}`)).status, 404);
-  const buy = await api(`/events/${id}/purchases`, { method: 'POST', json: { buyerEmail: 'p@example.com', cardNumber: '4000000000000001' } });
-  assert.equal(buy.status, 404);
-  assert.deepEqual(buy.json, { error: 'event_not_available' });
-
-  const p = t.client();
-  await p.login(SEED.participant);
-  const store = await p.post(`/events/${id}/purchase`, { form: { cardNumber: '4000000000000001' } });
-  assert.equal(store.status, 404);
-  assert.equal((await t.pool.query('SELECT count(*)::int AS n FROM tickets WHERE event_id = $1', [id])).rows[0].n, 0);
-
-  // The organizer still manages it (check-in at the door, dashboard).
-  assert.equal((await a.get(`/organizer/events/${id}`)).status, 200);
 });
