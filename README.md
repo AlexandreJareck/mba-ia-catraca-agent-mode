@@ -200,7 +200,7 @@ da página. Os testes só encurtam esses tempos por variáveis de ambiente `GATE
   2. subiu a stack na sua própria porta e no seu próprio projeto compose;
   3. executou cada item do contrato com comandos reais;
   4. escreveu **um relatório novo**, com data, commit avaliado, ferramenta e modelo, e veredito por item com evidência;
-  5. commitou só esse arquivo, como `Catraca Evaluator Agent`.
+  5. commitou só esse arquivo, como `Catraca Evaluator Agent`. A exceção é a reavaliação da F04 em `cd3955a` (commit `8158da1`), que saiu com a identidade git padrão da máquina porque a instrução ao avaliador não definiu outra. O avaliador foi igualmente um subagente novo, com contexto vazio.
 - Os avaliadores eram proibidos de editar código ou contratos. Os relatórios nunca são editados
   depois: `git log --format="%h %ad" --date=iso -- <relatório>` mostra um único commit para cada um.
 - Por fim, o produto integrado no `main` foi verificado a partir de um clone limpo com o fluxo do
