@@ -79,7 +79,7 @@ Telas principais:
 | Ponto de entrada dos agentes (comandos, regras, mapa dos artefatos) | [AGENTS.md](AGENTS.md) (o `CLAUDE.md` aponta para ele) |
 | Guia de avaliação (regras de isolamento + formato do relatório) | [docs/evaluation-guide.md](docs/evaluation-guide.md) |
 | **Arquivo de estado** (status + relatório mais recente de cada feature) | [docs/project-state.json](docs/project-state.json) |
-| Verificação final integrada no `main` (fluxo do avaliador 1–18, clone limpo, Linux) | [docs/verification/2026-11-29-main-cfea80f.md](docs/verification/2026-11-29-main-cfea80f.md) (+ logs brutos). A verificação anterior, [2026-11-28-main-cee4861.md](docs/verification/2026-11-28-main-cee4861.md), vale para o código antes do #10 |
+| Verificação final integrada no `main` (fluxo do avaliador 1–18, clone limpo, Linux) | [docs/verification/2026-11-30-main-4b97232.md](docs/verification/2026-11-30-main-4b97232.md) (+ logs brutos). As anteriores valem para o código de antes: [2026-11-29-main-cfea80f.md](docs/verification/2026-11-29-main-cfea80f.md), antes do #13, e [2026-11-28-main-cee4861.md](docs/verification/2026-11-28-main-cee4861.md), antes do #10 |
 
 Pastas das features. Cada uma tem `spec.md`, `plan.md`, `contract.md` e `evaluations/` (relatórios imutáveis):
 
