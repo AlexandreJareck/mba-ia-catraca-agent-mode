@@ -1,6 +1,6 @@
 {
   "project": "catraca",
-  "updatedAt": "2026-11-29T14:48:45.372Z",
+  "updatedAt": "2026-11-30T23:01:12.291Z",
   "statusValues": [
     "planned",
     "in_progress",
@@ -43,7 +43,7 @@
       "status": "done",
       "branch": "feat/f04-ticket-sales-gateway",
       "pr": 4,
-      "latestReport": "docs/features/F04-ticket-sales-gateway/evaluations/2026-11-28-1558-5407dd1.md"
+      "latestReport": "docs/features/F04-ticket-sales-gateway/evaluations/2026-11-30-1959-cd3955a.md"
     },
     {
       "id": "F05",
