@@ -218,7 +218,7 @@ concurrency burst, run against the integrated product.
 | XF-04 | F02 → F04 | A participant registered through F02 buys on the storefront and sees the ticket in "Meus ingressos"; a visitor cannot buy. | R06, R09 | F04 |
 | XF-05 | F03 → F04 | A draft from F03 is absent from the storefront and not purchasable; after F03 publishes it, it is listed and purchasable; after an F03 price change, new F04 tickets record the new price while old ones keep theirs; an F03 capacity increase frees seats on the storefront. | R02, R03, R05 | F04 |
 | XF-06 | F04 → F05 | API purchases use F04's locked purchase path: 30 concurrent API purchases on a fresh capacity-5 event give exactly 5 × `202` / 25 × `409` (two rounds or more); mixed storefront + API purchases never exceed capacity; a storefront ticket is found by the API lookup and its gateway result is visible there. | R07, R08, R09 | F05 |
-| XF-07 | F01 → F05 | The partner key configured by F01 (Compose default, documented in README) is accepted; any other value is `401`. | R07 | F05 |
+| XF-07 | F01 → F05 | The partner key configured by F01 (Compose default, documented in README) is accepted; any other value is `401`. | — (partner API contract: `X-Api-Key`, `401 unauthorized`) | F05 |
 | XF-08 | F03 → F06 | Check-in and dashboard render on F03's management page for the owner only; organizer B posting a check-in to A's event gets the 404 page and no message. | R04, R10, R13 | F06 |
 | XF-09 | F04 → F06 | The dashboard counts storefront and API tickets; revenue uses each ticket's purchase price after an F03 price change; a declined ticket is not counted and its seat is available again; check-in accepts codes of tickets from both channels. | R03, R05, R08, R09, R10, R12 | F06 |
 | XF-10 | F03 → F07 | The cancel control appears on F03's management page only for the owner and only while published; after cancelling, F03's edit and publish routes reject the event. | R04, R11, R13 | F07 |
@@ -237,7 +237,7 @@ concurrency burst, run against the integrated product.
 | R04 | F03-AC6, XF-08, XF-10 |
 | R05 | F03-AC4, F04-AC1, F04-AC2, F04-AC4, F05-AC1, F06-AC3, F07-AC6, XF-05, XF-09 |
 | R06 | F04-AC2, F04-AC5, F04-AC10, F05-AC2, F05-AC6, XF-04 |
-| R07 | F03-AC4, F04-AC6, F04-AC7, F05-AC3, F08-AC2, XF-06, XF-07 |
+| R07 | F03-AC4, F04-AC6, F04-AC7, F05-AC3, F08-AC2, XF-06 |
 | R08 | F04-AC3, F04-AC4, F04-AC11, F07-AC4, XF-06, XF-09, XF-11, XF-14 |
 | R09 | F01-AC7, F04-AC8, F05-AC4, XF-04, XF-06, XF-09 |
 | R10 | F06-AC1, F06-AC2, XF-08, XF-09, XF-13 |
